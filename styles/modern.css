@@ -151,3 +151,58 @@
   .eb-screen, .eb-sheet, .eb-backdrop { animation: none !important; }
   .yb-app button:active { transform: none !important; }
 }
+
+/* ── El teu bosc: capçalera viva de l'inici (components/Forest.jsx) ── */
+.eb-forest { position: relative; height: 270px; overflow: hidden; }
+.eb-forest-sky, .eb-forest-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.eb-forest-fx { pointer-events: none; }
+/* La part de baix es fon amb el fons de l'app: cap tall entre el paisatge i les targetes */
+.eb-forest-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; z-index: 2; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, var(--paper) 88%); }
+.eb-orb { transition: transform 1.1s var(--ease-out), opacity .8s; }
+.eb-halo { transform-box: fill-box; transform-origin: center; animation: ebBreathe8 8s ease-in-out infinite; }
+@keyframes ebBreathe8 { 0%, 100% { transform: scale(.82); opacity: .55; } 50% { transform: scale(1.18); opacity: 1; } }
+.eb-star { animation: ebTwinkle 3.2s ease-in-out infinite; }
+@keyframes ebTwinkle { 50% { opacity: .25; } }
+.eb-tree { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; }
+.eb-tree.grow { animation: ebGrow .9s cubic-bezier(.34, 1.5, .5, 1) both; }
+@keyframes ebGrow { from { transform: scale(0); } }
+.eb-forest-tip { position: absolute; z-index: 4; transform: translate(-50%, -100%); background: var(--ink); color: var(--cream);
+  font-family: var(--sans); font-size: 12px; padding: 5px 10px; border-radius: 10px; white-space: nowrap; pointer-events: none; }
+.eb-forest-hello { position: absolute; left: 24px; top: 52px; z-index: 3; color: var(--bosc-ink); transition: color .8s; }
+.eb-forest-date { font-family: var(--sans); font-size: 11px; letter-spacing: 0.25em; color: var(--accent); margin-bottom: 4px; }
+.eb-forest-hello h1 { font-size: 32px; font-style: italic; color: inherit; margin: 0; line-height: 1.05; }
+.eb-forest-hello h1 em { color: var(--accent); }
+.eb-forest.night .eb-forest-hello { color: #F2EADB; }
+.eb-forest.night .eb-forest-date, .eb-forest.night .eb-forest-hello h1 em { color: #EBB892; }
+.eb-forest-gear { position: absolute; right: 24px; top: 52px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; border: 1px solid rgba(44,42,36,.08); background: rgba(250,246,236,.78);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* El botó Començar respira al mateix ritme que el sol */
+.eb-breathe { position: relative; }
+.eb-breathe::before { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 1.5px solid rgba(250,246,236,.7);
+  animation: ebBreathe8 8s ease-in-out infinite; pointer-events: none; }
+.eb-ring { position: absolute; top: 20px; right: 20px; width: 64px; height: 64px; z-index: 1; }
+.eb-ring circle { fill: none; stroke-width: 5; }
+.eb-ring .bar { stroke: var(--cream); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1.2s var(--ease-out); }
+.eb-ring text { fill: var(--cream); font-family: var(--sans); font-weight: 600; font-size: 12px; text-anchor: middle; }
+.eb-ring .sub { font-size: 6.5px; font-weight: 500; opacity: .85; }
+
+/* La teva setmana */
+.eb-week { margin: 16px 24px 0; padding: 14px 16px; display: grid; gap: 10px; }
+.eb-week-top { display: flex; justify-content: space-between; align-items: baseline; }
+.eb-week-label { font-family: var(--sans); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); }
+.eb-week-trees { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--leaf-deep); }
+.eb-week-days { display: flex; justify-content: space-between; }
+.eb-day { display: grid; justify-items: center; gap: 4px; font-family: var(--sans); font-size: 11px; color: var(--ink-soft); }
+.eb-day i { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--sand); display: grid; place-items: center; transition: background .4s, border-color .4s; }
+.eb-day.done i { background: var(--leaf); border-color: var(--leaf); }
+.eb-day.done i::after { content: ""; width: 9px; height: 5px; border: 2px solid var(--cream); border-top: none; border-right: none; transform: rotate(-45deg) translate(1px, -1px); }
+.eb-day.today i { border-color: var(--accent); border-width: 2px; }
+.eb-week p { margin: 0; font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-halo, .eb-star, .eb-tree.grow, .eb-breathe::before { animation: none !important; }
+  .eb-orb { transition: none; }
+}

@@ -254,24 +254,12 @@ const Dashboard = ({ t, profile, sequence, lang, role, theme, onChangeTheme, tex
   return (
     <>
     <div className="yb-scroll" style={{ height: '100%', overflowY: 'auto', background: 'var(--paper)' }}>
-      <div style={{ padding: '60px 24px 16px', display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
-        <div>
-          <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', color:'var(--accent)', marginBottom: 4 }}>
-            {new Date().toLocaleDateString(lang === 'ca' ? 'ca-ES' : lang, { weekday:'long', day:'numeric', month:'long' })}
-          </div>
-          <h1 style={{ fontSize: 32, fontStyle:'italic', color:'var(--ink)' }}>
-            {greeting},<br/>
-            <span style={{ color: 'var(--accent)' }}>{profile.name || ''}</span>
-          </h1>
-        </div>
-        <button onClick={() => setShowProfile(true)} aria-label={PT.title}
-          style={{ width: 44, height: 44, borderRadius:'50%', background:'var(--cream)', display:'flex', alignItems:'center', justifyContent:'center', border: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)', cursor:'pointer', padding:0 }}>
-          <Icon name="settings" size={20} color="var(--ink-soft)"/>
-        </button>
-      </div>
+      {/* El teu bosc: paisatge segons l'hora i l'estació, amb un arbre per cada dia practicat */}
+      <ForestScene lang={lang} name={profile.name || ''} greeting={greeting} log={practiceLog || []}
+        onOpenSettings={() => setShowProfile(true)} settingsLabel={PT.title}/>
 
-      {/* Hero — sessió d'avui */}
-      <div style={{ padding: '0 24px' }}>
+      {/* Hero — sessió d'avui (comença on el paisatge ja s'ha fos amb el fons) */}
+      <div style={{ padding: '0 24px', marginTop: -24, position: 'relative', zIndex: 2 }}>
         <div onClick={onStartPractice} style={{
           position: 'relative', borderRadius: 24, overflow: 'hidden',
           background: 'linear-gradient(140deg, var(--leaf-deep) 0%, var(--leaf) 60%, var(--accent) 130%)',
@@ -287,11 +275,24 @@ const Dashboard = ({ t, profile, sequence, lang, role, theme, onChangeTheme, tex
               <ellipse cx="100" cy="80" rx="14" ry="30"/>
             </g>
           </svg>
+          {(() => {
+            const goal = Math.max(10, (profile.frequency || 3) * (profile.duration || 30));
+            const done = window.ebWeekMinutes ? window.ebWeekMinutes(practiceLog || []) : 0;
+            const C = 2 * Math.PI * 26;
+            return (
+              <svg className="eb-ring" viewBox="0 0 64 64" role="img" aria-label={{ ca:`${done} de ${goal} minuts aquesta setmana`, es:`${done} de ${goal} minutos esta semana`, en:`${done} of ${goal} minutes this week` }[lang]}>
+                <circle cx="32" cy="32" r="26" stroke="color-mix(in srgb, var(--cream) 22%, transparent)"/>
+                <circle className="bar" cx="32" cy="32" r="26" strokeDasharray={C.toFixed(1)} style={{ strokeDashoffset: (C * (1 - Math.min(1, done / goal))).toFixed(1) }}/>
+                <text x="32" y="33">{done}′</text>
+                <text x="32" y="42" className="sub">{{ ca:'de', es:'de', en:'of' }[lang]} {goal}′</text>
+              </svg>
+            );
+          })()}
           <div style={{ position:'relative', zIndex: 1 }}>
-            <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', opacity: 0.85, marginBottom: 8 }}>
+            <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', opacity: 0.85, marginBottom: 8, paddingRight: 76 }}>
               {t.todayPractice.toUpperCase()}
             </div>
-            <h2 style={{ fontSize: 28, fontStyle:'italic', marginBottom: 12, lineHeight: 1.15, maxWidth: 250 }}>
+            <h2 style={{ fontSize: 28, fontStyle:'italic', marginBottom: 12, lineHeight: 1.15, maxWidth: 'calc(100% - 76px)' }}>
               {{ ca:'Pràctica per al teu cos d\'avui', es:'Práctica para tu cuerpo de hoy', en:'Practice for your body today' }[lang]}
             </h2>
             <div style={{ display:'flex', gap: 16, fontFamily:'var(--sans)', fontSize: 13, opacity: 0.9, marginBottom: 24 }}>
@@ -299,12 +300,15 @@ const Dashboard = ({ t, profile, sequence, lang, role, theme, onChangeTheme, tex
               <span><Icon name="flower" size={14}/> {sequence.length} {t.session.poses}</span>
               <span><Icon name="leaf" size={14}/> {t.levels[profile.level] || profile.level}</span>
             </div>
-            <button className="yb-btn" style={{ background:'var(--cream)', color:'var(--ink)', padding: '12px 22px' }}>
+            <button className="yb-btn eb-breathe" style={{ background:'var(--cream)', color:'var(--ink)', padding: '12px 22px' }}>
               <Icon name="play" size={14} color="var(--ink)"/> {t.session.startPractice}
             </button>
           </div>
         </div>
       </div>
+
+      {/* La teva setmana: cada dia practicat és un arbre del bosc */}
+      <WeekForest lang={lang} log={practiceLog || []}/>
 
       {/* Instal·lar l'app (si encara no ho està) */}
       <InstallCard lang={lang} onOpen={onOpenInstall}/>
