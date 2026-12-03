@@ -1,4 +1,4 @@
-const CACHE = 'elbosc-v37';
+const CACHE = 'elbosc-v38';
 
 const SHELL = [
   './',
@@ -16,6 +16,7 @@ const SHELL = [
   './components/Teacher.jsx',
   './components/Install.jsx',
   './components/Voice.jsx',
+  './components/Forest.jsx',
   './privacitat.html',
   './components/Chat.jsx',
   './tweaks-panel.jsx',

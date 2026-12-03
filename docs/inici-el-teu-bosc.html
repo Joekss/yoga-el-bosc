@@ -305,7 +305,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); out
   const farY = (x) => 142 + 13 * Math.sin(x / W * Math.PI * 2.2 + 0.6);
   const midY = (x) => 168 + 9 * Math.sin(x / W * Math.PI * 2.8 + 2.2);
   const nearY = (x) => 194 + 7 * Math.sin(x / W * Math.PI * 1.8 + 4);
-  const hillPath = (f) => { let d = `M0 ${f(0).toFixed(1)}`; for (let x = 8; x <= W; x += 8) d += ` L${x} ${f(x).toFixed(1)}`; return d + ` L${W} ${H} L0 ${H} Z`; };
+  const hillPath = (f) => { let d = `M0 ${f(0).toFixed(1)}`; for (let x = 8; x <= W; x += 8) d += ` L${x} ${f(x).toFixed(1)}`; return d + ` L${W} ${f(W).toFixed(1)} L${W} ${H} L0 ${H} Z`; };
   $('far').setAttribute('d', hillPath(farY)); $('mid').setAttribute('d', hillPath(midY)); $('near').setAttribute('d', hillPath(nearY));
 
   // estrelles
