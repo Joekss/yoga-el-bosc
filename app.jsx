@@ -86,6 +86,8 @@ function App() {
   const [showInstall, setShowInstall] = uSA(false);
   const activeAssignment = uRA(null);
   const stats = uMA(() => window.EBBackend ? window.EBBackend.practiceStats(practiceLog) : { streak: 0, total: 0, minutes: 0, thisWeek: 0 }, [practiceLog]);
+  // Els arbres del paisatge (totes les pestanyes) surten del registre de pràctiques
+  uEA(() => { window.EBForest && window.EBForest.setLog(practiceLog); }, [practiceLog]);
   const role = isProd ? ((account && account.role) || 'student') : (tweaks.role || 'student');
 
   const [poseDetail, setPoseDetail] = uSA(null);

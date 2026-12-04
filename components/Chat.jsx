@@ -895,16 +895,14 @@ const ConversationView = ({ t, lang, asanas, role, student, messages, onSend, on
 
   return (
     <div style={{ height:'100%', display:'flex', flexDirection:'column', background:'var(--paper)' }}>
-      {/* Capçalera */}
+      {/* Capçalera: franja del mateix cel que l'inici */}
+      <ForestBand>
       <div style={{
-        padding:'50px 12px 12px', display:'flex', alignItems:'center', gap: 10,
-        background:'color-mix(in srgb, var(--paper) 92%, transparent)',
-        backdropFilter:'blur(20px)', WebkitBackdropFilter:'blur(20px)',
-        borderBottom:'1px solid color-mix(in srgb, var(--ink) 6%, transparent)',
+        padding:'50px 12px 22px', display:'flex', alignItems:'center', gap: 10,
       }}>
         {!isStudent && onBack && (
           <button aria-label={({ca:'Tornar',es:'Volver',en:'Back'})[lang]} onClick={onBack} style={{ background:'transparent', border:'none', cursor:'pointer', padding: 6 }}>
-            <Icon name="back" size={20} color="var(--ink)"/>
+            <Icon name="back" size={20} color="currentColor"/>
           </button>
         )}
         <div style={{ width: 40, height: 40, borderRadius:'50%',
@@ -918,8 +916,8 @@ const ConversationView = ({ t, lang, asanas, role, student, messages, onSend, on
           )}
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily:'var(--serif)', fontSize: 17, fontStyle:'italic', color:'var(--ink)' }}>{student.name}</div>
-          <div style={{ fontFamily:'var(--sans)', fontSize: 11, color: student.online ? 'var(--leaf-deep)':'var(--ink-soft)' }}>
+          <div style={{ fontFamily:'var(--serif)', fontSize: 17, fontStyle:'italic', color:'inherit' }}>{student.name}</div>
+          <div className={student.online ? 'eb-online' : ''} style={{ fontFamily:'var(--sans)', fontSize: 11, color: student.online ? 'var(--leaf-deep)' : 'inherit', opacity: student.online ? 1 : 0.75 }}>
             {student.online ? t.online : `${t.offlineSince} ${lastSeenLabel(student.lastPracticeDays, t)}`}
           </div>
         </div>
@@ -930,6 +928,7 @@ const ConversationView = ({ t, lang, asanas, role, student, messages, onSend, on
           </button>
         )}
       </div>
+      </ForestBand>
 
       {/* Cos */}
       <div ref={scrollRef} className="yb-scroll" style={{ flex: 1, overflowY:'auto', padding:'14px 14px 6px' }}>
@@ -1115,14 +1114,9 @@ const StudentInbox = ({ t, lang, students, conversations, onOpen, onBroadcast })
 
   return (
     <div style={{ height:'100%', display:'flex', flexDirection:'column', background:'var(--paper)' }}>
-      <div style={{ padding:'60px 24px 12px' }}>
-        <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', color:'var(--accent)', marginBottom: 4 }}>
-          {t.teacherTitle.toUpperCase()}
-        </div>
-        <h1 style={{ fontSize: 34, fontStyle:'italic', color:'var(--ink)', margin: 0 }}>{t.inboxTitle}</h1>
-      </div>
+      <ForestHeader lang={lang} eyebrow={t.teacherTitle.toUpperCase()} title={t.inboxTitle}/>
 
-      <div style={{ padding:'4px 18px 8px', display:'flex', gap: 8, alignItems:'center' }}>
+      <div style={{ padding:'0 18px 8px', marginTop: -36, position: 'relative', zIndex: 2, display:'flex', gap: 8, alignItems:'center' }}>
         <div style={{ flex: 1, display:'flex', alignItems:'center', gap: 8, background:'var(--cream)',
                       border:'1px solid color-mix(in srgb, var(--ink) 8%, transparent)', borderRadius: 999, padding:'8px 14px' }}>
           <Icon name="search" size={14} color="var(--ink-soft)"/>

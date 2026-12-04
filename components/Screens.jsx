@@ -172,7 +172,7 @@ const ConstancyCalendar = ({ lang, log }) => {
 const Dashboard = ({ t, profile, sequence, lang, role, theme, onChangeTheme, textSize, onChangeTextSize, onOpenStudents, onRedoQuiz, stats, onExportData, onDeleteAccount, onRepeat, lastPoseIds, onOpenBreath, practiceLog, assignment, onStartAssignment, onOpenTracking, onOpenInstall, onOpenVoice, asanas, onPosesChanged, onStartPractice, onOpenPose, illustrationStyle, onLogout, onChangeName }) => {
   const totalMin = Math.round(sequence.reduce((s,p)=>s+p.duration,0)/60);
   const greeting = (() => {
-    const h = new Date().getHours();
+    const h = window.EBForest && window.EBForest.hour ? Math.floor(window.EBForest.hour()) : new Date().getHours();
     if (h < 12) return { ca: 'Bon matí', es: 'Buenos días', en: 'Good morning' }[lang];
     if (h < 19) return { ca: 'Bona tarda', es: 'Buenas tardes', en: 'Good afternoon' }[lang];
     return { ca: 'Bona nit', es: 'Buenas noches', en: 'Good evening' }[lang];
@@ -625,16 +625,10 @@ const Library = ({ t, lang, asanas, onOpenPose, illustrationStyle }) => {
 
   return (
     <div className="yb-scroll" style={{ height: '100%', overflowY: 'auto', background: 'var(--paper)' }}>
-      <div style={{ padding: '60px 24px 16px' }}>
-        <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', color:'var(--accent)', marginBottom: 4 }}>
-          {(asanas ? asanas.length : 0)} {{ ca:'ĀSANES', es:'ĀSANAS', en:'ĀSANAS' }[lang]}
-        </div>
-        <h1 style={{ fontSize: 36, fontStyle:'italic', color:'var(--ink)' }}>
-          {{ ca:'Biblioteca', es:'Biblioteca', en:'Library' }[lang]}
-        </h1>
-      </div>
+      <ForestHeader lang={lang} eyebrow={(asanas ? asanas.length : 0) + ' ' + { ca:'ĀSANES', es:'ĀSANAS', en:'ĀSANAS' }[lang]}
+        title={{ ca:'Biblioteca', es:'Biblioteca', en:'Library' }[lang]}/>
 
-      <div className="yb-scroll" style={{ display:'flex', gap: 8, padding:'8px 24px 16px', overflowX:'auto' }}>
+      <div className="yb-scroll" style={{ display:'flex', gap: 8, padding:'0 24px 16px', marginTop: -28, position: 'relative', zIndex: 2, overflowX:'auto' }}>
         {families.map(f => (
           <button key={f} className={"yb-chip clay" + (filter === f ? ' active' : '')} onClick={() => setFilter(f)}>
             {typeof familyLabels[f] === 'object' ? familyLabels[f][lang] : familyLabels[f]}
@@ -899,14 +893,10 @@ const Calendar = ({ t, lang, profile }) => {
 
   return (
     <div className="yb-scroll" style={{ height: '100%', overflowY: 'auto', background: 'var(--paper)' }}>
-      <div style={{ padding: '60px 24px 8px' }}>
-        <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', color:'var(--accent)', marginBottom: 4 }}>
-          {{ca:'EL TEU CALENDARI', es:'TU CALENDARIO', en:'YOUR CALENDAR'}[lang]}
-        </div>
-        <h1 style={{ fontSize: 36, fontStyle:'italic', color:'var(--ink)' }}>{{ ca:'Calendari', es:'Calendario', en:'Calendar' }[lang]}</h1>
-      </div>
+      <ForestHeader lang={lang} eyebrow={{ca:'EL TEU CALENDARI', es:'TU CALENDARIO', en:'YOUR CALENDAR'}[lang]}
+        title={{ ca:'Calendari', es:'Calendario', en:'Calendar' }[lang]}/>
 
-      <div style={{ padding: '16px 24px' }}>
+      <div style={{ padding: '0 24px 16px', marginTop: -36, position: 'relative', zIndex: 2 }}>
         <div className="yb-card">
           {/* Navegació de mes */}
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
@@ -1036,14 +1026,10 @@ const Journal = ({ t, lang, onShare }) => {
 
   return (
     <div className="yb-scroll" style={{ height: '100%', overflowY: 'auto', background: 'var(--paper)' }}>
-      <div style={{ padding: '60px 24px 16px' }}>
-        <div style={{ fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.25em', color:'var(--accent)', marginBottom: 4 }}>
-          {{ca:'AVUI', es:'HOY', en:'TODAY'}[lang]} · {new Date().toLocaleDateString(locale, { day:'numeric', month:'long' })}
-        </div>
-        <h1 style={{ fontSize: 36, fontStyle:'italic', color:'var(--ink)' }}>{t.journal_.title}</h1>
-      </div>
+      <ForestHeader lang={lang} eyebrow={{ca:'AVUI', es:'HOY', en:'TODAY'}[lang] + ' · ' + new Date().toLocaleDateString(locale, { day:'numeric', month:'long' })}
+        title={t.journal_.title}/>
 
-      <div style={{ padding: '8px 24px 24px' }}>
+      <div style={{ padding: '0 24px 24px', marginTop: -36, position: 'relative', zIndex: 2 }}>
         <div className="yb-card">
           <div style={{ fontFamily:'var(--sans)', fontSize: 13, color:'var(--ink-soft)', marginBottom: 16 }}>{t.journal_.how}</div>
           <div style={{ display:'flex', justifyContent:'space-between', marginBottom: 8 }}>
