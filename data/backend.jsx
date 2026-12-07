@@ -49,6 +49,14 @@
     return data.session;
   }
 
+  // Codi d'accés de 6 xifres per entrar des del mòbil (només professora; funció "acces")
+  async function accessCode(email) {
+    if (!sb() || !sb().functions) throw fail('no-backend');
+    const { data, error } = await sb().functions.invoke('acces', { body: { email: email.trim().toLowerCase() } });
+    if (error || !data || !data.code) throw fail(isNetworkError(error) ? 'offline' : 'server', error);
+    return data.code;
+  }
+
   // Carrega el compte des del servidor: perfil + estat d'accés.
   // Retorna { userId, email, name, role, status, data }
   //   status: 'teacher' | 'active' | 'revoked' | 'missing'
@@ -564,7 +572,7 @@
 
   window.EBBackend = {
     available: () => !!sb(),
-    getSession, sendLoginEmail, verifyCode, loadAccount, saveProfile, signOut, onAuthChange,
+    getSession, sendLoginEmail, verifyCode, accessCode, loadAccount, saveProfile, signOut, onAuthChange,
     listMembers, addMember, setMemberStatus, removeMember,
     readCache,
     logPractice, ratePractice, refreshPractice, readPracticeLog: readLog, practiceStats,

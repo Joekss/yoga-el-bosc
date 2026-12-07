@@ -114,6 +114,7 @@
   window.supabase = { createClient: () => ({
     channel: () => { const ch = { on: (_t, _f, cb) => { channels.push(cb); return ch; }, subscribe: () => ch }; return ch; },
     removeChannel: () => {},
+    functions: { invoke: async (name, opts) => { window.__sbCalls = window.__sbCalls || []; window.__sbCalls.push({ fn: name, body: opts && opts.body }); return name === 'acces' ? { data: { email: opts.body.email, code: '654321' }, error: null } : { data: null, error: { message: 'no' } }; } },
     storage: { from: () => ({
       upload: async (path, blob) => { window.__sbCalls.push({ upload: path, type: blob.type }); return { data: { path }, error: null }; },
       createSignedUrl: async (path) => ({ data: { signedUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#' + path }, error: null }),
