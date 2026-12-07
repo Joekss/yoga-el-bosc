@@ -546,7 +546,7 @@
       benefits: { ca: ['Obre pit i espatlles', 'Estabilitat i recolliment', 'Prepara per a la meditació'], es: ['Abre pecho y hombros', 'Estabilidad y recogimiento', 'Prepara para la meditación'], en: ['Opens chest and shoulders', 'Stability and inwardness', 'Prepares for meditation'] },
       muscles: ['malucs', 'espatlles', 'pit'],
       instructions: {
-        ca: ['Seu en Padmasana', 'Creua els braços per darrere i agafa els dits dels peus', 'Inclina\'t endavant i porta el front a terra (Yoga Mudra)', 'Puja i manté l\'esquena alta'],
+        ca: ['Seu en Padmasana', 'Creua els braços per darrere i agafa els dits dels peus', 'Inclina\'t endavant i porta el front a terra (Yoga Mudra)', 'Puja i mantén l\'esquena alta'],
         es: ['Siéntate en Padmasana', 'Cruza los brazos por detrás y agarra los dedos de los pies', 'Inclínate y lleva la frente al suelo (Yoga Mudra)', 'Sube y mantén la espalda alta'],
         en: ['Sit in Padmasana', 'Cross the arms behind and hold the toes', 'Fold forward, forehead to the floor (Yoga Mudra)', 'Rise and keep the spine tall'],
       },
