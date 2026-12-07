@@ -6,9 +6,9 @@ La app ya no decide quién entra ni quién es profesora: lo decide Supabase. Hay
 
 1. Abre **SQL Editor → New query**.
 2. Pega el contenido de `migrations/001_acces_i_rols.sql` y pulsa **Run**.
-3. Repite, en orden, con el resto: `002_practiques_i_privacitat.sql`, `003_cataleg.sql`, `004_xat.sql` … `012_professores_convidades.sql` (y los que se añadan después).
+3. Repite, en orden, con el resto: `002_practiques_i_privacitat.sql`, `003_cataleg.sql`, `004_xat.sql` … `013_codi_acces.sql` (y los que se añadan después).
 
-> En el proyecto `cuigobpxeyzigialyiwc` ya están aplicadas del 001 al 012, y la función `push` (notificaciones) está desplegada.
+> En el proyecto `cuigobpxeyzigialyiwc` ya están aplicadas del 001 al 013, y la función `push` (notificaciones) está desplegada.
 
 Se pueden volver a ejecutar sin romper nada si alguno falla a medias.
 
@@ -27,6 +27,10 @@ Si ya había entrado antes como alumna:
 ```sql
 update public.profiles set role = 'teacher' where email = 'correo@ejemplo.com';
 ```
+
+## Código de acceso por WhatsApp (función `acces`)
+
+Mientras el correo no tenga plantilla propia (Resend), solo lleva un enlace, que abre la sesión en el aparato donde se lee el correo. Para entrar desde el móvil: **Alumnas y acceso → Código de acceso**, se envía por WhatsApp y la alumna toca **Ya tengo un código** en la app. Si se vuelve a desplegar: `supabase functions deploy acces --no-verify-jwt`.
 
 ## 3. Añadir alumnas
 

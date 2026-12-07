@@ -604,6 +604,41 @@ const waitText = (p, s) => p.waitForFunction(t => document.body.innerText.includ
     await p.context().close();
   }
 
+  console.log('22. Codi d\'accés per WhatsApp (sense obrir el correu al mòbil)');
+  {
+    const p = await page(browser, { role: 'student', status: 'active', quizDone: true, name: 'Anna' });
+    await p.goto(BASE);
+    await waitText(p, 'Entra a El Bosc');
+    await p.fill('#eb-email', 'anna@example.com');
+    await p.click('button:text-is("Ja tinc un codi")');
+    await waitText(p, 't\'ha passat la professora');
+    ok(!(await p.evaluate(() => (window.__sbCalls || []).some(c => c.otp || c.signInWithOtp))), 'no envia cap correu nou (no invalida el codi rebut)');
+    await p.fill('#eb-code', '123456');
+    await p.click('button[type=submit]');
+    await waitText(p, 'Començar pràctica');
+    ok(true, 'entra amb el correu i el codi');
+    ok(p.errors.length === 0, 'sense errors JS: ' + p.errors.join(' | '));
+    await p.context().close();
+
+    const q = await page(browser, { role: 'teacher', status: 'active', quizDone: true, name: 'Cèlia', members: [{ email: 'anna@example.com', name: 'Anna', status: 'active', level: 'principiant', invited_at: new Date().toISOString() }] });
+    await q.goto(BASE);
+    await q.fill('#eb-email', 'celia@example.com');
+    await q.click('button[type=submit]');
+    await q.fill('#eb-code', '123456');
+    await q.click('button[type=submit]');
+    await q.getByRole('button', { name: 'Inici', exact: true }).click();
+    await q.click('button[aria-label="El teu perfil"]');
+    await q.click('text=Alumnes i accés');
+    await waitText(q, 'anna@example.com');
+    await q.click('button:has-text("Codi d\'accés")');
+    await waitText(q, '654321');
+    const href = await q.getAttribute('a:has-text("Enviar el codi per WhatsApp")', 'href');
+    if (!(href && decodeURIComponent(href).includes('654321') && decodeURIComponent(href).includes('Ja tinc un codi'))) console.log('    href:', href);
+    ok(href && decodeURIComponent(href).includes('654321') && decodeURIComponent(href).includes('Ja tinc un codi'), 'la professora genera el codi i el pot enviar per WhatsApp');
+    ok(q.errors.length === 0, 'sense errors JS: ' + q.errors.join(' | '));
+    await q.context().close();
+  }
+
   await browser.close();
   console.log(failures ? `\n${failures} prova(es) fallida(es)` : '\nTot correcte');
   process.exit(failures ? 1 : 0);

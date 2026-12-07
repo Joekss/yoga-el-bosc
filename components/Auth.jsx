@@ -31,6 +31,11 @@ const AUTH_T = {
     resend: 'Tornar a enviar',
     resent: 'Enviat de nou.',
     changeEmail: 'Canviar el correu',
+    haveCode: 'Ja tinc un codi',
+    codeSubWa: 'Escriu el codi de 6 xifres que t\'ha passat la professora per a {email}.',
+    accessCode: 'Codi d\'accés', accessCodeHint: 'Per entrar des del mòbil sense el correu. Caduca en una hora i només serveix un cop.',
+    accessCodeSend: 'Enviar el codi per WhatsApp', accessCodeErr: 'No s\'ha pogut generar el codi. Torna-ho a provar.',
+    accessCodeMsg: 'Hola {name}! Per entrar a El Bosc des del mòbil: obre {url}, toca «Ja tinc un codi», escriu el teu correu ({email}) i aquest codi: {code}. Caduca en una hora.',
     hint: 'No cal contrasenya. Només tu pots obrir el correu.',
     errOffline: 'No hi ha connexió. Torna-ho a provar quan en tinguis.',
     errSend: 'No s\'ha pogut enviar el correu. Espera un minut i torna-ho a provar.',
@@ -77,6 +82,11 @@ const AUTH_T = {
     resend: 'Volver a enviar',
     resent: 'Enviado de nuevo.',
     changeEmail: 'Cambiar el correo',
+    haveCode: 'Ya tengo un código',
+    codeSubWa: 'Escribe el código de 6 cifras que te ha pasado la profesora para {email}.',
+    accessCode: 'Código de acceso', accessCodeHint: 'Para entrar desde el móvil sin el correo. Caduca en una hora y solo sirve una vez.',
+    accessCodeSend: 'Enviar el código por WhatsApp', accessCodeErr: 'No se ha podido generar el código. Vuelve a probar.',
+    accessCodeMsg: '¡Hola {name}! Para entrar en El Bosc desde el móvil: abre {url}, toca «Ya tengo un código», escribe tu correo ({email}) y este código: {code}. Caduca en una hora.',
     hint: 'No hace falta contraseña. Solo tú puedes abrir tu correo.',
     errOffline: 'No hay conexión. Vuelve a probar cuando tengas.',
     errSend: 'No se ha podido enviar el correo. Espera un minuto y vuelve a probar.',
@@ -122,6 +132,11 @@ const AUTH_T = {
     resend: 'Send again',
     resent: 'Sent again.',
     changeEmail: 'Use another email',
+    haveCode: 'I already have a code',
+    codeSubWa: 'Type the 6-digit code your teacher gave you for {email}.',
+    accessCode: 'Access code', accessCodeHint: 'To sign in on the phone without the email. Expires in one hour and works once.',
+    accessCodeSend: 'Send the code by WhatsApp', accessCodeErr: 'Couldn\'t create the code. Try again.',
+    accessCodeMsg: 'Hi {name}! To sign in to El Bosc on your phone: open {url}, tap “I already have a code”, type your email ({email}) and this code: {code}. It expires in one hour.',
     hint: 'No password needed. Only you can open your email.',
     errOffline: 'You\'re offline. Try again when you\'re connected.',
     errSend: 'The email couldn\'t be sent. Wait a minute and try again.',
@@ -201,6 +216,7 @@ const AuthGate = ({ lang = 'ca', invite }) => {
   const [busy, setBusy] = uSAuth(false);
   const [err, setErr] = uSAuth('');
   const [note, setNote] = uSAuth('');
+  const [viaCode, setViaCode] = uSAuth(false);   // codi rebut per WhatsApp, sense correu
 
   const isValid = EMAIL_RE.test(email.trim());
   const codeValid = /^\d{6,8}$/.test(code);
@@ -210,6 +226,7 @@ const AuthGate = ({ lang = 'ca', invite }) => {
     setBusy(true); setErr(''); setNote('');
     try {
       await window.EBBackend.sendLoginEmail(email);
+      setViaCode(false);
       setStep('code');
       if (resend) setNote(t.resent);
     } catch (e) { setErr(errText(t, e.code)); }
@@ -245,11 +262,15 @@ const AuthGate = ({ lang = 'ca', invite }) => {
               className="yb-btn yb-btn-clay" style={{ width:'100%', opacity: (!isValid || busy) ? 0.55 : 1, marginBottom: 10 }}>
               {busy ? t.sending : t.sendBtn}
             </button>
+            <button type="button" disabled={!isValid || busy} onClick={() => { setViaCode(true); setStep('code'); setErr(''); setNote(''); }}
+              style={{ width:'100%', background:'none', border:'none', padding:'8px 4px', cursor: isValid ? 'pointer' : 'default', color:'var(--accent)', opacity: isValid ? 1 : 0.5, fontFamily:'var(--sans)', fontSize: 14, fontWeight: 600 }}>
+              {t.haveCode}
+            </button>
           </form>
         ) : (
           <form onSubmit={e => { e.preventDefault(); verify(); }}>
             <h1 style={{ fontFamily:'var(--serif)', fontStyle:'italic', fontSize: 30, color:'var(--ink)', marginBottom: 8 }}>{t.sentTitle}</h1>
-            <p style={{ fontFamily:'var(--sans)', fontSize: 13, color:'var(--ink-soft)', marginBottom: 24, lineHeight: 1.5 }}>{fmt(t.sentSub, { email: email.trim() })}</p>
+            <p style={{ fontFamily:'var(--sans)', fontSize: 13, color:'var(--ink-soft)', marginBottom: 24, lineHeight: 1.5 }}>{fmt(viaCode ? t.codeSubWa : t.sentSub, { email: email.trim() })}</p>
             <label htmlFor="eb-code" style={labelStyle}>{t.codeLabel}</label>
             <div style={fieldBox(!!err)}>
               <Icon name="key" size={18} color="var(--ink-soft)"/>
@@ -262,7 +283,7 @@ const AuthGate = ({ lang = 'ca', invite }) => {
               {busy ? t.verifying : t.verify}
             </button>
             <div style={{ display:'flex', justifyContent:'space-between', gap: 12 }}>
-              <button type="button" onClick={() => { setStep('email'); setCode(''); setErr(''); setNote(''); }}
+              <button type="button" onClick={() => { setStep('email'); setCode(''); setErr(''); setNote(''); setViaCode(false); }}
                 style={{ background:'none', border:'none', padding: 4, cursor:'pointer', color:'var(--ink-soft)', fontFamily:'var(--sans)', fontSize: 13 }}>
                 {t.changeEmail}
               </button>
@@ -325,6 +346,13 @@ const StudentsPanel = ({ lang = 'ca', onClose }) => {
   const [busy, setBusy] = uSAuth(false);
   const [confirmDel, setConfirmDel] = uSAuth(null);
   const [copied, setCopied] = uSAuth(null);
+  const [codes, setCodes] = uSAuth({});         // email → { busy } | { code } | { err }
+  const makeCode = async (s) => {
+    setCodes(c => ({ ...c, [s.email]: { busy: true } }));
+    try { const code = await window.EBBackend.accessCode(s.email); setCodes(c => ({ ...c, [s.email]: { code } })); }
+    catch (e) { setCodes(c => ({ ...c, [s.email]: { err: e.code === 'offline' ? t.errOffline : t.accessCodeErr } })); }
+  };
+  const codeText = (s, code) => fmt(t.accessCodeMsg, { name: s.name || '', email: s.email, code, url: location.origin + location.pathname });
 
   const statusColor = { active:'var(--leaf-deep)', invited:'var(--accent)', revoked:'var(--ink-soft)' };
   const statusLabel = { active: t.statusActive, invited: t.statusInvited, revoked: t.statusRevoked };
@@ -413,6 +441,11 @@ const StudentsPanel = ({ lang = 'ca', onClose }) => {
                   </a>
                 )}
                 {s.status !== 'revoked' && (
+                  <button onClick={() => makeCode(s)} disabled={codes[s.email] && codes[s.email].busy} style={pill('color-mix(in srgb, var(--leaf) 45%, transparent)', 'var(--leaf-deep)')}>
+                    <Icon name="key" size={10} color="currentColor"/> {t.accessCode}
+                  </button>
+                )}
+                {s.status !== 'revoked' && (
                   <button onClick={() => copy(s)} style={pill('color-mix(in srgb, var(--ink) 15%, transparent)', 'var(--ink-soft)')}>
                     {copied === s.email ? t.copied : t.copyLink}
                   </button>
@@ -432,6 +465,23 @@ const StudentsPanel = ({ lang = 'ca', onClose }) => {
                   <Icon name="trash" size={10} color="currentColor"/> {confirmDel === s.email ? t.confirmDelete : t.delete}
                 </button>
               </div>
+              {codes[s.email] && (codes[s.email].code || codes[s.email].err) && (
+                <div role="status" style={{ marginTop:10, padding:'12px 14px', borderRadius:14, background:'var(--cream)', border:'1px solid color-mix(in srgb, var(--ink) 8%, transparent)' }}>
+                  {codes[s.email].err ? (
+                    <div style={{ fontFamily:'var(--sans)', fontSize:12, color:'var(--accent)' }}>{codes[s.email].err}</div>
+                  ) : (
+                    <>
+                      <div style={{ fontFamily:'var(--sans)', fontSize:10, letterSpacing:'0.15em', textTransform:'uppercase', color:'var(--accent)' }}>{t.accessCode}</div>
+                      <div style={{ fontFamily:'var(--sans)', fontSize:28, fontWeight:600, letterSpacing:'0.3em', color:'var(--ink)', margin:'4px 0', fontVariantNumeric:'tabular-nums' }}>{codes[s.email].code}</div>
+                      <div style={{ fontFamily:'var(--sans)', fontSize:11, color:'var(--ink-soft)', lineHeight:1.4, marginBottom:8 }}>{t.accessCodeHint}</div>
+                      <a href={'https://wa.me/?text=' + encodeURIComponent(codeText(s, codes[s.email].code))} target="_blank" rel="noopener"
+                        style={{ ...pill('color-mix(in srgb, var(--leaf) 45%, transparent)', 'var(--leaf-deep)'), textDecoration:'none' }}>
+                        <Icon name="send" size={10} color="currentColor"/> {t.accessCodeSend}
+                      </a>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ))}
