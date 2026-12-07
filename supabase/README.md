@@ -6,23 +6,27 @@ La app ya no decide quién entra ni quién es profesora: lo decide Supabase. Hay
 
 1. Abre **SQL Editor → New query**.
 2. Pega el contenido de `migrations/001_acces_i_rols.sql` y pulsa **Run**.
-3. Repite, en orden, con el resto: `002_practiques_i_privacitat.sql`, `003_cataleg.sql`, `004_xat.sql` … `011_veu_celia.sql` (y los que se añadan después).
+3. Repite, en orden, con el resto: `002_practiques_i_privacitat.sql`, `003_cataleg.sql`, `004_xat.sql` … `012_professores_convidades.sql` (y los que se añadan después).
 
-> En el proyecto `cuigobpxeyzigialyiwc` ya están aplicadas del 001 al 011, y la función `push` (notificaciones) está desplegada.
+> En el proyecto `cuigobpxeyzigialyiwc` ya están aplicadas del 001 al 012, y la función `push` (notificaciones) está desplegada.
 
 Se pueden volver a ejecutar sin romper nada si alguno falla a medias.
 
-## 2. Hacer profesora a Cèlia
+## 2. Profesoras
 
-1. Cèlia entra una vez en la app con su correo (le llegará el correo de acceso).
-2. Verá "Este correo no está en la lista": es normal.
-3. En **SQL Editor** ejecuta (con su correo real):
+Cèlia (`yogacelia@elboscsalut.cat`) ya está invitada como profesora (migración 012): la primera vez que entre en la app tendrá la zona de profesora, sin hacer nada más.
+
+Para invitar a otra profesora, en **SQL Editor**:
 
 ```sql
-update public.profiles set role = 'teacher' where email = 'correo-de-celia@ejemplo.com';
+insert into private.teacher_invites (email, name) values ('correo@ejemplo.com', 'Nombre');
 ```
 
-4. Cèlia pulsa **Volver a probar** o recarga: ya entra como profesora y ve **Ajustes → Alumnas y acceso**.
+Si ya había entrado antes como alumna:
+
+```sql
+update public.profiles set role = 'teacher' where email = 'correo@ejemplo.com';
+```
 
 ## 3. Añadir alumnas
 
