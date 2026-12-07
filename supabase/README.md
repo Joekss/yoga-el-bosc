@@ -14,7 +14,7 @@ Se pueden volver a ejecutar sin romper nada si alguno falla a medias.
 
 ## 2. Profesoras
 
-Cèlia (`yogacelia@elboscsalut.cat`) ya está invitada como profesora (migración 012): la primera vez que entre en la app tendrá la zona de profesora, sin hacer nada más.
+Cèlia (`iogacelia@elboscsalut.cat`) ya está invitada como profesora (migración 012): la primera vez que entre en la app tendrá la zona de profesora, sin hacer nada más.
 
 Para invitar a otra profesora, en **SQL Editor**:
 

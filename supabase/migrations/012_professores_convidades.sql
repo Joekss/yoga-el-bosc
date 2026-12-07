@@ -32,5 +32,5 @@ revoke execute on function public.handle_new_user() from public, anon, authentic
 
 -- La Cèlia (propietària d'El Bosc)
 insert into private.teacher_invites (email, name)
-values ('yogacelia@elboscsalut.cat', 'Cèlia')
+values ('iogacelia@elboscsalut.cat', 'Cèlia')
 on conflict (email) do update set name = excluded.name;
