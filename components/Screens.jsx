@@ -182,6 +182,13 @@ const Dashboard = ({ t, profile, sequence, lang, role, theme, onChangeTheme, tex
   uE(() => { const r = () => setPersonalV(v => v + 1); window.addEventListener('elbosc-personal-sync', r); return () => window.removeEventListener('elbosc-personal-sync', r); }, []);
   const savedSessions = uM(() => (window.EBSessions ? window.EBSessions.list() : []), [personalV]);
   const [confirmDelete, setConfirmDelete] = uS(false);
+  // Contrasenya fixa (per entrar amb correu + contrasenya, sense codis)
+  const [pwOpen, setPwOpen] = uS(false);
+  const [pw1, setPw1] = uS('');
+  const [pw2, setPw2] = uS('');
+  const [pwShow, setPwShow] = uS(false);
+  const [pwBusy, setPwBusy] = uS(false);
+  const [pwMsg, setPwMsg] = uS(null);   // { ok, text }
   const [deleting, setDeleting] = uS(false);
   const [deleteErr, setDeleteErr] = uS('');
   const [avatar, setAvatar] = uS(() => { try { return localStorage.getItem('elbosc-avatar') || null; } catch(e){ return null; } });
@@ -519,7 +526,50 @@ const Dashboard = ({ t, profile, sequence, lang, role, theme, onChangeTheme, tex
           </div>
           {deleteErr && <div role="alert" style={{ fontFamily:'var(--sans)', fontSize:13, color:'#B0432F', margin:'8px 4px' }}>{deleteErr}</div>}
 
-          <div className="eb-group" style={{ marginTop:22 }}>
+          <div className="eb-group-title">{L({ca:'El teu compte',es:'Tu cuenta',en:'Your account'})}</div>
+          <div className="eb-group">
+            <Row icon="key" title={L({ca:'Contrasenya',es:'Contraseña',en:'Password'})}
+              sub={L({ca:'Per entrar amb el correu i una contrasenya, sense codis',es:'Para entrar con el correo y una contraseña, sin códigos',en:'Sign in with your email and a password, no codes'})}
+              end={pwOpen ? '' : undefined}
+              onClick={() => { setPwOpen(o => !o); setPwMsg(null); }}/>
+            {pwOpen && (
+              <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (pw1.length < 8) { setPwMsg({ ok:false, text: L({ca:'Ha de tenir almenys 8 caràcters.',es:'Debe tener al menos 8 caracteres.',en:'It needs at least 8 characters.'}) }); return; }
+                  if (pw1 !== pw2) { setPwMsg({ ok:false, text: L({ca:'Les dues contrasenyes no coincideixen.',es:'Las dos contraseñas no coinciden.',en:'The two passwords don\'t match.'}) }); return; }
+                  setPwBusy(true); setPwMsg(null);
+                  try {
+                    await window.EBBackend.setPassword(pw1);
+                    setPw1(''); setPw2('');
+                    setPwMsg({ ok:true, text: L({ca:'Desada. Ara pots entrar amb el teu correu i aquesta contrasenya des de qualsevol mòbil o ordinador.',es:'Guardada. Ahora puedes entrar con tu correo y esta contraseña desde cualquier móvil u ordenador.',en:'Saved. You can now sign in with your email and this password on any device.'}) });
+                  } catch (err) {
+                    const m = {
+                      offline: L({ca:'No hi ha connexió. Torna-ho a provar.',es:'No hay conexión. Vuelve a probar.',en:'No connection. Try again.'}),
+                      weak: L({ca:'Aquesta contrasenya és massa fàcil. Prova\'n una de més llarga.',es:'Esta contraseña es demasiado fácil. Prueba una más larga.',en:'That password is too easy. Try a longer one.'}),
+                      same: L({ca:'És la mateixa que ja tenies.',es:'Es la misma que ya tenías.',en:'That\'s the one you already have.'}),
+                      reauth: L({ca:'Per seguretat, tanca la sessió, torna a entrar amb un codi i posa la contrasenya just després.',es:'Por seguridad, cierra la sesión, vuelve a entrar con un código y pon la contraseña justo después.',en:'For security, sign out, sign in again with a code and set the password right after.'}),
+                    }[err && err.code] || L({ca:'No s\'ha pogut desar. Torna-ho a provar.',es:'No se ha podido guardar. Vuelve a probar.',en:'Couldn\'t save. Try again.'});
+                    setPwMsg({ ok:false, text: m });
+                  }
+                  setPwBusy(false);
+                }}
+                style={{ padding:'4px 16px 16px', display:'grid', gap:10 }}>
+                <label htmlFor="eb-pw1" style={{ fontFamily:'var(--sans)', fontSize:13, color:'var(--ink-soft)' }}>{L({ca:'Contrasenya nova (almenys 8 caràcters)',es:'Contraseña nueva (al menos 8 caracteres)',en:'New password (at least 8 characters)'})}</label>
+                <input id="eb-pw1" type={pwShow ? 'text' : 'password'} autoComplete="new-password" value={pw1} onChange={e => { setPw1(e.target.value); setPwMsg(null); }}
+                  style={{ padding:'11px 14px', borderRadius:12, border:'1.5px solid var(--line)', background:'var(--paper)', fontFamily:'var(--sans)', fontSize:16, color:'var(--ink)' }}/>
+                <label htmlFor="eb-pw2" style={{ fontFamily:'var(--sans)', fontSize:13, color:'var(--ink-soft)' }}>{L({ca:'Repeteix-la',es:'Repítela',en:'Repeat it'})}</label>
+                <input id="eb-pw2" type={pwShow ? 'text' : 'password'} autoComplete="new-password" value={pw2} onChange={e => { setPw2(e.target.value); setPwMsg(null); }}
+                  style={{ padding:'11px 14px', borderRadius:12, border:'1.5px solid var(--line)', background:'var(--paper)', fontFamily:'var(--sans)', fontSize:16, color:'var(--ink)' }}/>
+                <label htmlFor="eb-pwshow" style={{ display:'flex', alignItems:'center', gap:8, fontFamily:'var(--sans)', fontSize:13, color:'var(--ink-soft)' }}>
+                  <input id="eb-pwshow" type="checkbox" checked={pwShow} onChange={e => setPwShow(e.target.checked)} style={{ accentColor:'var(--accent)' }}/>
+                  {L({ca:'Mostrar',es:'Mostrar',en:'Show'})}
+                </label>
+                {pwMsg && <div role={pwMsg.ok ? 'status' : 'alert'} style={{ fontFamily:'var(--sans)', fontSize:13, lineHeight:1.45, color: pwMsg.ok ? 'var(--leaf-deep)' : 'var(--accent-deep)' }}>{pwMsg.text}</div>}
+                <button type="submit" className="yb-btn yb-btn-clay" disabled={pwBusy || !pw1 || !pw2} style={{ opacity: (pwBusy || !pw1 || !pw2) ? 0.55 : 1 }}>
+                  {pwBusy ? '…' : L({ca:'Desar la contrasenya',es:'Guardar la contraseña',en:'Save password'})}
+                </button>
+              </form>
+            )}
             <Row icon="back" title={PT.logout} end="" onClick={() => { close(); onLogout && onLogout(); }}/>
           </div>
         </div>

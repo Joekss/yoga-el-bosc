@@ -1,4 +1,4 @@
-const CACHE = 'elbosc-v40';
+const CACHE = 'elbosc-v41';
 
 const SHELL = [
   './',

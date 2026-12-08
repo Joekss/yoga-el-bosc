@@ -639,6 +639,43 @@ const waitText = (p, s) => p.waitForFunction(t => document.body.innerText.includ
     await q.context().close();
   }
 
+  console.log('23. Contrasenya fixa');
+  {
+    const p = await page(browser, { role: 'student', status: 'active', quizDone: true, name: 'Anna' });
+    await p.goto(BASE);
+    await p.fill('#eb-email', 'anna@example.com');
+    await p.click('button[type=submit]');
+    await p.fill('#eb-code', '123456');
+    await p.click('button[type=submit]');
+    await waitText(p, 'Començar pràctica');
+    await p.click('button[aria-label="El teu perfil"]');
+    await p.click('text=Per entrar amb el correu i una contrasenya');
+    await p.fill('#eb-pw1', 'curta');
+    await p.fill('#eb-pw2', 'curta');
+    await p.click('button:text-is("Desar la contrasenya")');
+    await waitText(p, 'almenys 8 caràcters');
+    ok(true, 'demana almenys 8 caràcters');
+    await p.fill('#eb-pw1', 'bosc-de-pins');
+    await p.fill('#eb-pw2', 'bosc-de-pins');
+    await p.click('button:text-is("Desar la contrasenya")');
+    await waitText(p, 'Desada.');
+    ok(true, 'desa la contrasenya');
+    await p.click('text=Tancar sessió');
+    await waitText(p, 'Entra a El Bosc');
+    await p.fill('#eb-email', 'anna@example.com');
+    await p.click('button:text-is("Tinc contrasenya")');
+    await p.fill('#eb-password', 'equivocada');
+    await p.click('button[type=submit]');
+    await waitText(p, 'Correu o contrasenya incorrectes');
+    ok(true, 'avisa si la contrasenya no és bona');
+    await p.fill('#eb-password', 'bosc-de-pins');
+    await p.click('button[type=submit]');
+    await waitText(p, 'Començar pràctica');
+    ok(true, 'entra amb el correu i la contrasenya');
+    ok(p.errors.length === 0, 'sense errors JS: ' + p.errors.join(' | '));
+    await p.context().close();
+  }
+
   await browser.close();
   console.log(failures ? `\n${failures} prova(es) fallida(es)` : '\nTot correcte');
   process.exit(failures ? 1 : 0);

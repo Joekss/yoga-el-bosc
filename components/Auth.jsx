@@ -31,12 +31,15 @@ const AUTH_T = {
     resend: 'Tornar a enviar',
     resent: 'Enviat de nou.',
     changeEmail: 'Canviar el correu',
-    haveCode: 'Ja tinc un codi',
+    haveCode: 'Ja tinc un codi', havePassword: 'Tinc contrasenya',
+    pwTitle: 'Entra amb la contrasenya', pwSub: 'Escriu la contrasenya de {email}.', pwLabel: 'Contrasenya', pwEnter: 'Entrar', useCode: 'Entrar amb un codi',
+    pwShow: 'Mostrar', pwHide: 'Amagar', entering: 'Entrant…',
+    errPassword: 'Correu o contrasenya incorrectes. Si encara no en tens, entra amb un codi i posa-te-la a Configuració.',
     codeSubWa: 'Escriu el codi de 6 xifres que t\'ha passat la professora per a {email}.',
     accessCode: 'Codi d\'accés', accessCodeHint: 'Per entrar des del mòbil sense el correu. Caduca en una hora i només serveix un cop.',
     accessCodeSend: 'Enviar el codi per WhatsApp', accessCodeErr: 'No s\'ha pogut generar el codi. Torna-ho a provar.',
     accessCodeMsg: 'Hola {name}! Per entrar a El Bosc des del mòbil: obre {url}, toca «Ja tinc un codi», escriu el teu correu ({email}) i aquest codi: {code}. Caduca en una hora.',
-    hint: 'No cal contrasenya. Només tu pots obrir el correu.',
+    hint: 'Pots entrar amb l\'enllaç del correu, amb un codi o amb la teva contrasenya.',
     errOffline: 'No hi ha connexió. Torna-ho a provar quan en tinguis.',
     errSend: 'No s\'ha pogut enviar el correu. Espera un minut i torna-ho a provar.',
     errCode: 'Codi incorrecte o caducat. Revisa\'l o demana\'n un de nou.',
@@ -82,12 +85,15 @@ const AUTH_T = {
     resend: 'Volver a enviar',
     resent: 'Enviado de nuevo.',
     changeEmail: 'Cambiar el correo',
-    haveCode: 'Ya tengo un código',
+    haveCode: 'Ya tengo un código', havePassword: 'Tengo contraseña',
+    pwTitle: 'Entra con la contraseña', pwSub: 'Escribe la contraseña de {email}.', pwLabel: 'Contraseña', pwEnter: 'Entrar', useCode: 'Entrar con un código',
+    pwShow: 'Mostrar', pwHide: 'Ocultar', entering: 'Entrando…',
+    errPassword: 'Correo o contraseña incorrectos. Si aún no tienes, entra con un código y ponla en Configuración.',
     codeSubWa: 'Escribe el código de 6 cifras que te ha pasado la profesora para {email}.',
     accessCode: 'Código de acceso', accessCodeHint: 'Para entrar desde el móvil sin el correo. Caduca en una hora y solo sirve una vez.',
     accessCodeSend: 'Enviar el código por WhatsApp', accessCodeErr: 'No se ha podido generar el código. Vuelve a probar.',
     accessCodeMsg: '¡Hola {name}! Para entrar en El Bosc desde el móvil: abre {url}, toca «Ya tengo un código», escribe tu correo ({email}) y este código: {code}. Caduca en una hora.',
-    hint: 'No hace falta contraseña. Solo tú puedes abrir tu correo.',
+    hint: 'Puedes entrar con el enlace del correo, con un código o con tu contraseña.',
     errOffline: 'No hay conexión. Vuelve a probar cuando tengas.',
     errSend: 'No se ha podido enviar el correo. Espera un minuto y vuelve a probar.',
     errCode: 'Código incorrecto o caducado. Revísalo o pide uno nuevo.',
@@ -132,12 +138,15 @@ const AUTH_T = {
     resend: 'Send again',
     resent: 'Sent again.',
     changeEmail: 'Use another email',
-    haveCode: 'I already have a code',
+    haveCode: 'I already have a code', havePassword: 'I have a password',
+    pwTitle: 'Sign in with your password', pwSub: 'Type the password for {email}.', pwLabel: 'Password', pwEnter: 'Sign in', useCode: 'Sign in with a code',
+    pwShow: 'Show', pwHide: 'Hide', entering: 'Signing in…',
+    errPassword: 'Wrong email or password. If you don\'t have one yet, sign in with a code and set it in Settings.',
     codeSubWa: 'Type the 6-digit code your teacher gave you for {email}.',
     accessCode: 'Access code', accessCodeHint: 'To sign in on the phone without the email. Expires in one hour and works once.',
     accessCodeSend: 'Send the code by WhatsApp', accessCodeErr: 'Couldn\'t create the code. Try again.',
     accessCodeMsg: 'Hi {name}! To sign in to El Bosc on your phone: open {url}, tap “I already have a code”, type your email ({email}) and this code: {code}. It expires in one hour.',
-    hint: 'No password needed. Only you can open your email.',
+    hint: 'Sign in with the email link, a code or your password.',
     errOffline: 'You\'re offline. Try again when you\'re connected.',
     errSend: 'The email couldn\'t be sent. Wait a minute and try again.',
     errCode: 'Wrong or expired code. Check it or ask for a new one.',
@@ -204,7 +213,7 @@ const labelStyle = { fontFamily:'var(--sans)', fontSize: 11, letterSpacing:'0.18
 const inputStyle = { flex:1, minWidth:0, border:'none', outline:'none', background:'transparent', fontFamily:'var(--sans)', fontSize: 16, color:'var(--ink)' };
 
 const errText = (t, code) => ({
-  offline: t.errOffline, 'no-backend': t.errNoBackend, 'bad-code': t.errCode,
+  offline: t.errOffline, 'no-backend': t.errNoBackend, 'bad-code': t.errCode, 'bad-password': t.errPassword,
 }[code] || t.errSend);
 
 // ── Accés ────────────────────────────────────────────────────────────────────
@@ -217,6 +226,8 @@ const AuthGate = ({ lang = 'ca', invite }) => {
   const [err, setErr] = uSAuth('');
   const [note, setNote] = uSAuth('');
   const [viaCode, setViaCode] = uSAuth(false);   // codi rebut per WhatsApp, sense correu
+  const [password, setPassword] = uSAuth('');
+  const [showPw, setShowPw] = uSAuth(false);
 
   const isValid = EMAIL_RE.test(email.trim());
   const codeValid = /^\d{6,8}$/.test(code);
@@ -231,6 +242,13 @@ const AuthGate = ({ lang = 'ca', invite }) => {
       if (resend) setNote(t.resent);
     } catch (e) { setErr(errText(t, e.code)); }
     setBusy(false);
+  };
+
+  const loginPw = async () => {
+    if (!password || busy) return;
+    setBusy(true); setErr('');
+    try { await window.EBBackend.signInWithPassword(email, password); }
+    catch (e) { setErr(errText(t, e.code)); setBusy(false); }
   };
 
   const verify = async () => {
@@ -262,10 +280,44 @@ const AuthGate = ({ lang = 'ca', invite }) => {
               className="yb-btn yb-btn-clay" style={{ width:'100%', opacity: (!isValid || busy) ? 0.55 : 1, marginBottom: 10 }}>
               {busy ? t.sending : t.sendBtn}
             </button>
-            <button type="button" disabled={!isValid || busy} onClick={() => { setViaCode(true); setStep('code'); setErr(''); setNote(''); }}
-              style={{ width:'100%', background:'none', border:'none', padding:'8px 4px', cursor: isValid ? 'pointer' : 'default', color:'var(--accent)', opacity: isValid ? 1 : 0.5, fontFamily:'var(--sans)', fontSize: 14, fontWeight: 600 }}>
-              {t.haveCode}
+            <div style={{ display:'flex', justifyContent:'space-between', gap: 8 }}>
+              <button type="button" disabled={!isValid || busy} onClick={() => { setViaCode(true); setStep('code'); setErr(''); setNote(''); }}
+                style={{ background:'none', border:'none', padding:'8px 4px', cursor: isValid ? 'pointer' : 'default', color:'var(--accent)', opacity: isValid ? 1 : 0.5, fontFamily:'var(--sans)', fontSize: 14, fontWeight: 600 }}>
+                {t.haveCode}
+              </button>
+              <button type="button" disabled={!isValid || busy} onClick={() => { setStep('password'); setErr(''); setNote(''); }}
+                style={{ background:'none', border:'none', padding:'8px 4px', cursor: isValid ? 'pointer' : 'default', color:'var(--accent)', opacity: isValid ? 1 : 0.5, fontFamily:'var(--sans)', fontSize: 14, fontWeight: 600 }}>
+                {t.havePassword}
+              </button>
+            </div>
+          </form>
+        ) : step === 'password' ? (
+          <form onSubmit={e => { e.preventDefault(); loginPw(); }}>
+            <h1 style={{ fontFamily:'var(--serif)', fontStyle:'italic', fontSize: 30, color:'var(--ink)', marginBottom: 8 }}>{t.pwTitle}</h1>
+            <p style={{ fontFamily:'var(--sans)', fontSize: 13, color:'var(--ink-soft)', marginBottom: 24, lineHeight: 1.5 }}>{fmt(t.pwSub, { email: email.trim() })}</p>
+            <label htmlFor="eb-password" style={labelStyle}>{t.pwLabel}</label>
+            <div style={fieldBox(!!err)}>
+              <Icon name="key" size={18} color="var(--ink-soft)"/>
+              <input id="eb-password" type={showPw ? 'text' : 'password'} autoComplete="current-password" value={password}
+                onChange={e => { setPassword(e.target.value); setErr(''); }} autoFocus style={inputStyle}/>
+              <button type="button" onClick={() => setShowPw(v => !v)} style={{ background:'none', border:'none', cursor:'pointer', color:'var(--ink-soft)', fontFamily:'var(--sans)', fontSize: 12, padding: 4 }}>
+                {showPw ? t.pwHide : t.pwShow}
+              </button>
+            </div>
+            <button type="submit" disabled={!password || busy}
+              className="yb-btn yb-btn-clay" style={{ width:'100%', opacity: (!password || busy) ? 0.55 : 1, marginBottom: 14 }}>
+              {busy ? t.entering : t.pwEnter}
             </button>
+            <div style={{ display:'flex', justifyContent:'space-between', gap: 12 }}>
+              <button type="button" onClick={() => { setStep('email'); setPassword(''); setErr(''); }}
+                style={{ background:'none', border:'none', padding: 4, cursor:'pointer', color:'var(--ink-soft)', fontFamily:'var(--sans)', fontSize: 13 }}>
+                {t.changeEmail}
+              </button>
+              <button type="button" onClick={() => { setViaCode(true); setStep('code'); setPassword(''); setErr(''); }}
+                style={{ background:'none', border:'none', padding: 4, cursor:'pointer', color:'var(--accent)', fontFamily:'var(--sans)', fontSize: 13 }}>
+                {t.useCode}
+              </button>
+            </div>
           </form>
         ) : (
           <form onSubmit={e => { e.preventDefault(); verify(); }}>

@@ -49,6 +49,27 @@
     return data.session;
   }
 
+  // Contrasenya fixa: entrar amb correu + contrasenya, sense codis
+  async function signInWithPassword(email, password) {
+    if (!sb()) throw fail('no-backend');
+    const { data, error } = await sb().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    if (error) throw fail(isNetworkError(error) ? 'offline' : 'bad-password', error);
+    return data.session;
+  }
+  // Posa o canvia la contrasenya de la persona que té la sessió oberta
+  async function setPassword(password) {
+    if (!sb()) throw fail('no-backend');
+    const { error } = await sb().auth.updateUser({ password });
+    if (error) {
+      const m = (error.message || '').toLowerCase();
+      const code = isNetworkError(error) ? 'offline'
+        : (m.includes('reauth') || m.includes('recent')) ? 'reauth'
+        : m.includes('different from the old') || m.includes('same') ? 'same'
+        : (m.includes('weak') || m.includes('at least') || m.includes('characters')) ? 'weak' : 'server';
+      throw fail(code, error);
+    }
+  }
+
   // Codi d'accés de 6 xifres per entrar des del mòbil (només professora; funció "acces")
   async function accessCode(email) {
     if (!sb() || !sb().functions) throw fail('no-backend');
@@ -572,7 +593,7 @@
 
   window.EBBackend = {
     available: () => !!sb(),
-    getSession, sendLoginEmail, verifyCode, accessCode, loadAccount, saveProfile, signOut, onAuthChange,
+    getSession, sendLoginEmail, verifyCode, accessCode, signInWithPassword, setPassword, loadAccount, saveProfile, signOut, onAuthChange,
     listMembers, addMember, setMemberStatus, removeMember,
     readCache,
     logPractice, ratePractice, refreshPractice, readPracticeLog: readLog, practiceStats,
