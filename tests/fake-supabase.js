@@ -129,6 +129,14 @@
         localStorage.setItem(SESSION_KEY, JSON.stringify(s)); emit('SIGNED_IN', s);
         return { data: { session: s }, error: null };
       },
+      updateUser: async ({ password }) => { if (!getS()) return { data: null, error: { message: 'no session' } }; localStorage.setItem('fake-sb-pw', JSON.stringify({ email: getS().user.email, password })); return { data: { user: getS().user }, error: null }; },
+      signInWithPassword: async ({ email, password }) => {
+        const pw = JSON.parse(localStorage.getItem('fake-sb-pw') || 'null');
+        if (!pw || pw.email !== email || pw.password !== password) return { data: {}, error: { message: 'Invalid login credentials' } };
+        const s = { user: { id: 'u-' + email, email } };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(s)); emit('SIGNED_IN', s);
+        return { data: { session: s }, error: null };
+      },
       signOut: async () => { localStorage.removeItem(SESSION_KEY); emit('SIGNED_OUT', null); return { error: null }; },
       onAuthStateChange: (cb) => { listeners.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },
     },
